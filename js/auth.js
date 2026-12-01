@@ -5,6 +5,15 @@
 const registerForm = document.getElementById("register-form");
 const loginForm = document.getElementById("login-form");
 
+async function register(username, email, password){
+
+  const result = await fetch("http://127.0.0.1:5000/authentication/register",
+      {method:"POST",body: {username: username,
+          email : email,
+          password : password}})
+  console.log(result)
+}
+
 // Affiche (ou efface) un message d'erreur sous un champ. Retourne true si le champ est valide.
 function setError(input, message) {
   document.getElementById(input.id + "-error").textContent = message;
@@ -15,7 +24,7 @@ function setError(input, message) {
 function checkName(input) {
   const value = input.value.trim();
   if (value.length < 2 || value.length > 40) {
-    return setError(input, "Le nom doit contenir entre 2 et 40 caractères.");
+    return setError(input, "Name has to contain between 2 and 40 characters.");
   }
   return setError(input, "");
 }
@@ -23,7 +32,7 @@ function checkName(input) {
 function checkEmail(input) {
   const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!pattern.test(input.value.trim())) {
-    return setError(input, "Entrez une adresse courriel valide (ex. : nom@exemple.com).");
+    return setError(input, "Enter a valid email address (ex. : name@example.com).");
   }
   return setError(input, "");
 }
@@ -31,17 +40,17 @@ function checkEmail(input) {
 function checkPassword(input) {
   const value = input.value;
   if (value.length < 8) {
-    return setError(input, "Le mot de passe doit contenir au moins 8 caractères.");
+    return setError(input, "Password has to contain at least 8 characters.");
   }
   if (!/\d/.test(value)) {
-    return setError(input, "Le mot de passe doit contenir au moins un chiffre.");
+    return setError(input, "Password has to contain at least 1 number");
   }
   return setError(input, "");
 }
 
 function checkConfirm(input, passwordInput) {
   if (input.value !== passwordInput.value || input.value === "") {
-    return setError(input, "Les deux mots de passe doivent être identiques.");
+    return setError(input, "Passwords must match.");
   }
   return setError(input, "");
 }
@@ -73,13 +82,14 @@ if (registerForm) {
     const email = emailInput.value.trim().toLowerCase();
     const users = getUsers();
     if (users.some(function (user) { return user.email === email; })) {
-      setError(emailInput, "Un compte existe déjà avec ce courriel.");
+      setError(emailInput, "An account already exists with this email!");
       return;
     }
 
     users.push({ name: nameInput.value.trim(), email: email }); // pas de mot de passe ici
     writeStorage("ecostreak_users", users);
     writeStorage("ecostreak_session", email);
+    register(nameInput.value, emailInput.value, passwordInput.value) .then(() => {})
     window.location.href = "dashboard.html";
   });
 }
@@ -96,7 +106,7 @@ if (loginForm) {
     formError.textContent = "";
     const okEmail = checkEmail(emailInput);
     const okPassword = passwordInput.value === ""
-      ? setError(passwordInput, "Entrez votre mot de passe.")
+      ? setError(passwordInput, "Enter your password.")
       : setError(passwordInput, "");
     if (!okEmail || !okPassword) {
       return;
@@ -105,7 +115,7 @@ if (loginForm) {
     const email = emailInput.value.trim().toLowerCase();
     const found = getUsers().find(function (user) { return user.email === email; });
     if (!found) {
-      formError.textContent = "Courriel ou mot de passe incorrect.";
+      formError.textContent = "Incorrect email or password.";
       return;
     }
     writeStorage("ecostreak_session", email);

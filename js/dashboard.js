@@ -4,7 +4,7 @@
 const email = getSession();
 const account = getUsers().find(function (user) { return user.email === email; });
 const dataKey = "ecostreak_data_" + email;
-const typeNames = { megots: "Mégots", bouteilles: "Bouteilles", bouchons: "Bouchons", autre: "Autre" };
+const typeNames = { butts: "Butts", bottles: "Bottles", caps: "Caps", other: "Other" };
 const friends = [{ name: "Léa", xp: 340 }, { name: "Marc", xp: 215 }, { name: "Sofia", xp: 120 }];
 
 const missionList = document.getElementById("mission-list");
@@ -35,9 +35,9 @@ function loadData() {
   return {
     xp: 0, streak: 0, lastDate: null, nextId: 4,
     missions: [
-      { id: 1, text: "Ramasser 10 mégots", type: "megots", xp: 30, doneDate: null, custom: false },
-      { id: 2, text: "Ramasser 5 bouteilles en plastique", type: "bouteilles", xp: 25, doneDate: null, custom: false },
-      { id: 3, text: "Ramasser 15 bouchons", type: "bouchons", xp: 20, doneDate: null, custom: false }
+      { id: 1, text: "Pick-up 10 cigarette butts", type: "butts", xp: 30, doneDate: null, custom: false },
+      { id: 2, text: "Pick-up 5 plastic bottles", type: "bottles", xp: 25, doneDate: null, custom: false },
+      { id: 3, text: "Pick-up 15 caps", type: "caps", xp: 20, doneDate: null, custom: false }
     ]
   };
 }
@@ -86,44 +86,44 @@ function handlePhoto(input, mission) {
     return;
   }
   if (!file.type.startsWith("image/")) {
-    showStatus("Le fichier choisi doit être une image.", true);
+    showStatus("The chosen file needs to be an image.", true);
     return;
   }
   if (file.size > 5 * 1024 * 1024) {
-    showStatus("L'image est trop lourde (5 Mo maximum).", true);
+    showStatus("Picture is too heavy (5Mb max.).", true);
     return;
   }
-  showStatus("Analyse de la photo en cours…", false);
+  showStatus("Analyzing picture", false);
   setTimeout(function () {
     completeMission(mission);
-    showStatus("Photo vérifiée ! +" + mission.xp + " XP", false);
+    showStatus("Picture verified ! +" + mission.xp + " XP", false);
   }, 1500);
 }
 
 function editMission(mission) {
-  const answer = prompt("Nouvel intitulé de l'objectif :", mission.text);
+  const answer = prompt("New goal name:", mission.text);
   if (answer === null) {
     return; // l'utilisateur a annulé
   }
   const text = answer.trim();
   if (text.length < 3 || text.length > 60) {
-    showStatus("L'intitulé doit contenir entre 3 et 60 caractères.", true);
+    showStatus("Has to contain between 3 and 60 characters.", true);
     return;
   }
   mission.text = text;
   save();
   render();
-  showStatus("Objectif modifié.", false);
+  showStatus("Goal modified.", false);
 }
 
 function deleteMission(mission) {
-  if (!confirm("Supprimer cet objectif ?")) {
+  if (!confirm("Delete this goal?")) {
     return;
   }
   data.missions = data.missions.filter(function (m) { return m.id !== mission.id; });
   save();
   render();
-  showStatus("Objectif supprimé.", false);
+  showStatus("Goal deleted.", false);
 }
 
 function addGoal(event) {
@@ -133,15 +133,15 @@ function addGoal(event) {
   const quantity = Number(document.getElementById("goal-qty").value);
 
   if (text.length < 3 || text.length > 60) {
-    addError.textContent = "L'objectif doit contenir entre 3 et 60 caractères.";
+    addError.textContent = "Goal has to contain between 3 and 60 characters.";
     return;
   }
   if (!typeNames[type]) {
-    addError.textContent = "Type de déchet invalide.";
+    addError.textContent = "Invalid garbage type";
     return;
   }
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) {
-    addError.textContent = "La quantité doit être un entier entre 1 et 50.";
+    addError.textContent = "Quantity needs to be between 1 and 50.";
     return;
   }
   addError.textContent = "";
@@ -150,7 +150,7 @@ function addGoal(event) {
   save();
   addForm.reset();
   render();
-  showStatus("Objectif ajouté.", false);
+  showStatus("Goal added.", false);
 }
 
 function makeButton(label, className, onClick) {
@@ -179,31 +179,31 @@ function buildMission(mission, today) {
   actions.className = "actions";
   if (done) {
     const badge = document.createElement("strong");
-    badge.textContent = "✔ Validée aujourd'hui";
+    badge.textContent = "✔ Validated today";
     actions.appendChild(badge);
   } else {
     const label = document.createElement("label");
     label.className = "btn small vest";
-    label.append("Valider avec une photo");
+    label.append("Validate with a picture");
     const input = document.createElement("input");
     input.type = "file";
     input.accept = "image/*";
-    input.setAttribute("capture", "environment"); // ouvre la caméra sur téléphone
+    input.setAttribute("capture", "environment"); // opens camera on smartphone
     input.className = "visually-hidden";
     input.addEventListener("change", function () { handlePhoto(input, mission); });
     label.appendChild(input);
     actions.appendChild(label);
   }
   if (mission.custom) {
-    actions.appendChild(makeButton("Modifier", "btn small ghost", function () { editMission(mission); }));
-    actions.appendChild(makeButton("Supprimer", "btn small danger", function () { deleteMission(mission); }));
+    actions.appendChild(makeButton("Modify", "btn small ghost", function () { editMission(mission); }));
+    actions.appendChild(makeButton("Delete", "btn small danger", function () { deleteMission(mission); }));
   }
   item.append(info, actions);
   return item;
 }
 
 function renderBoard() {
-  const rows = friends.concat([{ name: account.name + " (vous)", xp: data.xp }]);
+  const rows = friends.concat([{ name: account.name + " (you)", xp: data.xp }]);
   rows.sort(function (a, b) { return b.xp - a.xp; });
   const board = document.getElementById("board");
   board.innerHTML = ""; // on vide seulement la liste
@@ -232,7 +232,7 @@ function render() {
   document.getElementById("stat-done").textContent = doneToday;
   document.getElementById("stat-level").textContent = Math.floor(data.xp / 100) + 1;
   document.getElementById("xp-fill").style.width = (data.xp % 100) + "%";
-  document.getElementById("xp-text").textContent = (data.xp % 100) + " / 100 XP vers le niveau suivant";
+  document.getElementById("xp-text").textContent = (data.xp % 100) + " / 100 XP to next level";
 
   missionList.innerHTML = "";
   let shown = 0;

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tableau de bord – EcoStreak</title>
+  <title>Dashboard – EcoStreak</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,79 +12,79 @@
       <a class="logo" href="index.html">EcoStreak</a>
       <nav aria-label="Navigation principale">
         <ul>
-          <li>Bonjour, <strong id="user-name"></strong></li>
-          <li><button class="btn small ghost" id="logout-btn" type="button">Se déconnecter</button></li>
+          <li>Hello, <strong id="user-name"></strong></li>
+          <li><button class="btn small ghost" id="logout-btn" type="button">Log out</button></li>
         </ul>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <h1>Mon tableau de bord</h1>
+    <h1>My dashboard</h1>
     <p id="status" class="status" role="status" aria-live="polite"></p>
 
     <section aria-labelledby="stats-title">
-      <h2 id="stats-title" class="visually-hidden">Mes statistiques</h2>
+      <h2 id="stats-title" class="visually-hidden">My stats</h2>
       <div class="stats">
-        <div class="card stat"><span>Série</span><strong id="stat-streak">0</strong><span class="muted">jours consécutifs</span></div>
-        <div class="card stat"><span>Niveau</span><strong id="stat-level">1</strong>
+        <div class="card stat"><span>Streak</span><strong id="stat-streak">0</strong><span class="muted">days in a row</span></div>
+        <div class="card stat"><span>Level</span><strong id="stat-level">1</strong>
           <div class="bar" aria-hidden="true"><div id="xp-fill"></div></div><span class="muted" id="xp-text"></span></div>
-        <div class="card stat"><span>XP total</span><strong id="stat-xp">0</strong><span class="muted">points d’expérience</span></div>
-        <div class="card stat"><span>Aujourd’hui</span><strong id="stat-done">0</strong><span class="muted">mission(s) validée(s)</span></div>
+        <div class="card stat"><span>Total XP</span><strong id="stat-xp">0</strong><span class="muted">xp</span></div>
+        <div class="card stat"><span>Today</span><strong id="stat-done">0</strong><span class="muted">validated mission(s)</span></div>
       </div>
     </section>
 
     <section aria-labelledby="missions-title">
       <div class="toolbar">
-        <h2 id="missions-title">Mes missions du jour</h2>
+        <h2 id="missions-title">My daily missions</h2>
         <div>
-          <label for="filter" class="visually-hidden">Filtrer par type de déchet</label>
+          <label for="filter" class="visually-hidden">Filter by type</label>
           <select id="filter">
-            <option value="all">Tous les types</option>
-            <option value="megots">Mégots</option>
-            <option value="bouteilles">Bouteilles</option>
-            <option value="bouchons">Bouchons</option>
-            <option value="autre">Autre</option>
+            <option value="all">All</option>
+            <option value="butts">Cigarette butts</option>
+            <option value="bottles">Bottles</option>
+            <option value="caps">Caps</option>
+            <option value="other">Other</option>
           </select>
         </div>
       </div>
       <ul class="list" id="mission-list"></ul>
-      <p id="empty-msg" class="muted" hidden>Aucune mission dans cette catégorie. Ajoutez votre propre objectif ci-dessous.</p>
+      <p id="empty-msg" class="muted" hidden>Nothing in this category. Add your own goal below.</p>
     </section>
 
     <section aria-labelledby="add-title">
-      <h2 id="add-title">Ajouter mon propre objectif</h2>
+      <h2 id="add-title">Add my own goal</h2>
       <form id="add-form" class="card inline-form" novalidate>
         <div>
-          <label for="goal-text">Objectif</label>
-          <input type="text" id="goal-text" maxlength="60" placeholder="Ex. : nettoyer le parc" aria-describedby="add-error">
+          <label for="goal-text">Goal</label>
+          <input type="text" id="goal-text" maxlength="60" placeholder="Ex. : pick up 10 bottles" aria-describedby="add-error">
         </div>
         <div>
           <label for="goal-type">Type</label>
           <select id="goal-type">
-            <option value="megots">Mégots</option>
-            <option value="bouteilles">Bouteilles</option>
-            <option value="bouchons">Bouchons</option>
-            <option value="autre">Autre</option>
+            <option value="butts">Cigarette butts</option>
+            <option value="bottles">Bottles</option>
+            <option value="caps">Caps</option>
+            <option value="other">Other</option>
           </select>
         </div>
         <div>
-          <label for="goal-qty">Quantité</label>
+          <label for="goal-qty">Quantity</label>
           <input type="number" id="goal-qty" min="1" max="50" value="10">
         </div>
-        <div><button class="btn" type="submit">Ajouter</button></div>
+        <div><button class="btn" type="submit">Add</button></div>
       </form>
       <p class="error" id="add-error" role="alert"></p>
     </section>
 
     <section aria-labelledby="board-title">
-      <h2 id="board-title">Classement entre amis</h2>
+      <h2 id="board-title">Friends leaderboard</h2>
       <ol class="card board" id="board" style="list-style:none;margin:0"></ol>
-      <p class="muted">Classement fictif pour l’instant : il sera alimenté par le serveur plus tard.</p>
+      <p class="muted">Fictive leaderboard for now : alimented by the server later.</p>
     </section>
   </main>
 
-  <footer><div class="container">EcoStreak – projet SOEN 287, automne 2026</div></footer>
+  <footer><div class="container">EcoStreak – SOEN 287 project</div></footer>
   <script src="js/common.js"></script>
   <script src="js/dashboard.js"></script>
 </body>
