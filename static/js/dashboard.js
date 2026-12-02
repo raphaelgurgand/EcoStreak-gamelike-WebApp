@@ -2,7 +2,7 @@
 // Les données de chaque utilisateur sont séparées : clé "ecostreak_data_" + courriel.
 
 const email = getSession();
-const account = getUsers().find(function (user) { return user.email === email; });
+const account = {name : document.getElementById("user-name").textContent };
 const dataKey = "ecostreak_data_" + email;
 const typeNames = { butts: "Butts", bottles: "Bottles", caps: "Caps", other: "Other" };
 const friends = [{ name: "Léa", xp: 340 }, { name: "Marc", xp: 215 }, { name: "Sofia", xp: 120 }];
@@ -15,17 +15,11 @@ const addForm = document.getElementById("add-form");
 const addError = document.getElementById("add-error");
 let data = null;
 
-if (account === undefined) {
-  window.location.href = "login.html"; // page protégée : il faut être connecté
-} else {
-  data = loadData();
-  checkStreak();
-  document.getElementById("user-name").textContent = account.name;
-  document.getElementById("logout-btn").addEventListener("click", logout);
-  filterSelect.addEventListener("change", render);
-  addForm.addEventListener("submit", addGoal);
-  render();
-}
+data = loadData();
+checkStreak();
+filterSelect.addEventListener("change", render)
+addForm.addEventListener("submit", addGoal)
+render();
 
 function loadData() {
   const saved = readStorage(dataKey, null);

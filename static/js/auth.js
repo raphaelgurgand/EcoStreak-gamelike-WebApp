@@ -1,18 +1,6 @@
-// Connexion et inscription : validation en direct côté client.
-// IMPORTANT : la vraie vérification (et le hachage du mot de passe) se fera côté serveur.
-// Ici, le mot de passe est validé mais JAMAIS enregistré.
 
 const registerForm = document.getElementById("register-form");
 const loginForm = document.getElementById("login-form");
-
-async function register(username, email, password){
-
-  const result = await fetch("http://127.0.0.1:5000/authentication/register",
-      {method:"POST",body: {username: username,
-          email : email,
-          password : password}})
-  console.log(result)
-}
 
 // Affiche (ou efface) un message d'erreur sous un champ. Retourne true si le champ est valide.
 function setError(input, message) {
@@ -67,7 +55,6 @@ if (registerForm) {
   confirmInput.addEventListener("input", function () { checkConfirm(confirmInput, passwordInput); });
 
   registerForm.addEventListener("submit", function (event) {
-    event.preventDefault();
     // On vérifie tous les champs pour afficher toutes les erreurs d'un coup
     const results = [
       checkName(nameInput),
@@ -76,21 +63,8 @@ if (registerForm) {
       checkConfirm(confirmInput, passwordInput)
     ];
     if (results.includes(false)) {
-      return;
+      event.preventDefault();
     }
-
-    const email = emailInput.value.trim().toLowerCase();
-    const users = getUsers();
-    if (users.some(function (user) { return user.email === email; })) {
-      setError(emailInput, "An account already exists with this email!");
-      return;
-    }
-
-    users.push({ name: nameInput.value.trim(), email: email }); // pas de mot de passe ici
-    writeStorage("ecostreak_users", users);
-    writeStorage("ecostreak_session", email);
-    register(nameInput.value, emailInput.value, passwordInput.value) .then(() => {})
-    window.location.href = "dashboard.html";
   });
 }
 

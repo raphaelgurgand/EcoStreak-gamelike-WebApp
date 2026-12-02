@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard – EcoStreak</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header class="site">
     <div class="container">
-      <a class="logo" href="index.html">EcoStreak</a>
+      <a class="logo" href="{{ url_for('index') }}">EcoStreak</a>
       <nav aria-label="Navigation principale">
         <ul>
-          <li>Hello, <strong id="user-name"></strong></li>
-          <li><button class="btn small ghost" id="logout-btn" type="button">Log out</button></li>
+          <li>Hello, <strong id="user-name">{{username}}</strong></li>
+          <li><a class="btn small ghost" href="{{ url_for('authentication.logout') }}">Log out</a></li>
         </ul>
       </nav>
     </div>
@@ -85,7 +85,7 @@
   </main>
 
   <footer><div class="container">EcoStreak – SOEN 287 project</div></footer>
-  <script src="js/common.js"></script>
-  <script src="js/dashboard.js"></script>
+  <script src="{{ url_for('static', filename='js/common.js')}}"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js')}}"></script>
 </body>
 </html>

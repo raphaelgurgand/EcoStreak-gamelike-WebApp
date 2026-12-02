@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EcoStreak – pick up, validate, keep your streak growing!</title>
   <meta name="description" content="EcoStreak transforms daily garbage pick up into a fun and competitive activity.">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header class="site">
     <div class="container">
-      <a class="logo" href="index.html">EcoStreak</a>
+      <a class="logo" href="{{ url_for('index') }}">EcoStreak</a>
       <nav aria-label="Navigation principale">
         <ul>
           <li><a href="#comment">How it works</a></li>
           <li><a href="#impact">My impact</a></li>
-          <li id="nav-auth"><a href="login.html">Log in</a></li>
-          <li id="nav-cta"><a class="btn small" href="register.html">Create an account</a></li>
+          <li id="nav-auth"><a href="{{ url_for('authentication.login') }}">Log in</a></li>
+          <li id="nav-cta"><a class="btn small" href="{{url_for('authentication.register') }}">Create an account</a></li>
         </ul>
       </nav>
     </div>
@@ -28,7 +28,7 @@
         <div>
           <h1>Pick up garbage every day, a growing streak.</h1>
           <p>Choose a mission, take a picture of what you picked up and earn xp. Keep your streak going and compete with your friends.</p>
-          <a class="btn vest" href="register.html">Start my streak</a>
+          <a class="btn vest" href="{{url_for('authentication.register') }}">Start my streak</a>
         </div>
         <div>
           <ol class="week" aria-label="Example of a 5-day streak">
@@ -64,7 +64,7 @@
   </main>
 
   <footer><div class="container">EcoStreak – SOEN 287 project</div></footer>
-  <script src="js/common.js"></script>
-  <script src="js/home.js"></script>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/home.js') }}"></script>
 </body>
 </html>
