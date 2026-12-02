@@ -3,10 +3,11 @@ import re       #regexp
 import uuid     #so that users have all a unique id
 import bcrypt   #to crypt password
 import os       #to access files and folders
-from flask import Blueprint, request, jsonify, render_template, session, redirect, url_for# flask
+from flask import Blueprint, request, jsonify, render_template, session, redirect, url_for # flask
 
 authentication = Blueprint('authentication', __name__)
 USER_DIR = "resources/users"
+EMAIL_REGEX = r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"
 
 def user_path(email):
     return os.path.join(USER_DIR, email + ".json") # returns user's json file
@@ -14,7 +15,7 @@ def user_path(email):
 def verify_form(username, email, password, confirm): # returns "" if every information is correct, else it returns what's wrong
     if len(username) < 2 or len(username) > 40:
         return "Name has to contain between 2 and 40 characters."
-    if not re.fullmatch(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$", email):
+    if not re.fullmatch(EMAIL_REGEX, email):
         return "Wrong email format"
     if len(password) < 8:
         return "Password must be at least 8 characters long"
@@ -53,7 +54,23 @@ def logout():
     session.clear()
     return redirect(url_for('index'))
 
-@authentication.route('/login', methods=['POST'])
+@authentication.route('/login', methods=['GET','POST'])
 def login():
-    data = request.json
-    data['password'] = bcrypt.hashpw(data['password'].encode(), bcrypt.gensalt())
+    if request.method == 'GET':
+        return render_template('login.html')
+    email = request.form.get('email', '').strip().lower()
+    password = request.form.get('password', '')
+    error_message = "email or password is incorrect." #not saying wether the email exists or not
+    if not re.fullmatch(EMAIL_REGEX, email) or not os.path.exists(user_path(email)): # making sure that the passed email is in format again, to prevent an attack
+        return render_template("login.html", error=error_message, email=email), 401
+    with open(user_path(email), "r") as f:
+        user = json.load(f) # loading this file in JSON format
+    if not bcrypt.checkpw(password.encode(), user["password"].encode()):
+        return render_template("login.html", error=error_message, email=email), 401
+    # if everything is good, get on with the session
+    session["username"] = user["username"]
+    session["email"] = user["email"]
+    return redirect(url_for('dashboard'))
+
+
+

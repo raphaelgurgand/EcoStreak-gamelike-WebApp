@@ -15,8 +15,13 @@
         <ul>
           <li><a href="#comment">How it works</a></li>
           <li><a href="#impact">My impact</a></li>
+          {% if session.email %}
+          <li><a class="btn small" href="{{ url_for('dashboard') }}">My dashboard</a></li>
+          <li><a href="{{ url_for('authentication.logout') }}">Log out</a></li>
+          {% else %}
           <li id="nav-auth"><a href="{{ url_for('authentication.login') }}">Log in</a></li>
           <li id="nav-cta"><a class="btn small" href="{{url_for('authentication.register') }}">Create an account</a></li>
+          {% endif %}
         </ul>
       </nav>
     </div>

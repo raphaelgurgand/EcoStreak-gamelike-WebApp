@@ -76,23 +76,13 @@ if (loginForm) {
   emailInput.addEventListener("input", function () { checkEmail(emailInput); });
 
   loginForm.addEventListener("submit", function (event) {
-    event.preventDefault();
     formError.textContent = "";
     const okEmail = checkEmail(emailInput);
     const okPassword = passwordInput.value === ""
       ? setError(passwordInput, "Enter your password.")
       : setError(passwordInput, "");
     if (!okEmail || !okPassword) {
-      return;
+      event.preventDefault();
     }
-
-    const email = emailInput.value.trim().toLowerCase();
-    const found = getUsers().find(function (user) { return user.email === email; });
-    if (!found) {
-      formError.textContent = "Incorrect email or password.";
-      return;
-    }
-    writeStorage("ecostreak_session", email);
-    window.location.href = "dashboard.html";
   });
 }

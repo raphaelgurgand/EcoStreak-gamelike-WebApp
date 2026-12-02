@@ -16,18 +16,18 @@
   <main class="container">
     <div class="card form-card">
       <h1>Log in</h1>
-      <form id="login-form" novalidate>
+      <form id="login-form" method="POST" action="{{ url_for('authentication.login') }}" novalidate>
         <div class="field">
           <label for="email">email address</label>
-          <input type="email" id="email" autocomplete="email" aria-describedby="email-error">
+          <input type="email" id="email" name="email" value="{{ email or '' }}" autocomplete="email" aria-describedby="email-error">
           <p class="error" id="email-error"></p>
         </div>
         <div class="field">
           <label for="password">Password</label>
-          <input type="password" id="password" autocomplete="current-password" aria-describedby="password-error">
+          <input type="password" id="password" name="password" autocomplete="current-password" aria-describedby="password-error">
           <p class="error" id="password-error"></p>
         </div>
-        <p class="error" id="form-error" role="alert"></p>
+        <p class="error" id="form-error" role="alert">{{ error or ''}}</p> <!--shows the error if there's one -->
         <button class="btn" type="submit">log in</button>
       </form>
       <p class="muted">Not registered yet ? <a href="{{ url_for('authentication.register') }}">Register</a></p>

@@ -23,7 +23,3 @@ document.getElementById("impact-form").addEventListener("submit", function (even
 });
 updateImpact();
 
-if (getSession() !== null) {
-  document.getElementById("nav-auth").innerHTML = '<a href="../../templates/dashboard.html">My dashboard</a>';
-  document.getElementById("nav-cta").hidden = true;
-}
