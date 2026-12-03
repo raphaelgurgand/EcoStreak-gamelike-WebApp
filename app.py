@@ -1,5 +1,7 @@
 from flask import Flask, session, render_template, request, redirect, url_for
 from authentication import authentication
+from ai import verify_photo
+import os
 from dotenv import load_dotenv
 from missions import missions, load_user, save_user, check_streak, build_board, today_str, TYPE_NAMES
 
@@ -18,7 +20,7 @@ def index():
 @app.route('/dashboard')
 def dashboard():
     if "email" not in session:
-        return redirect(url_for(authentication.login))
+        return redirect(url_for('authentication.login'))
     user = load_user()
     check_streak(user)
     save_user(user)

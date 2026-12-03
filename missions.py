@@ -3,6 +3,7 @@ import json
 import os
 from flask import Blueprint, request, redirect, url_for, session, flash
 from authentication import user_path, USERS_DIR
+from ai import verify_photo
 
 missions = Blueprint('missions', __name__)
 
@@ -158,7 +159,13 @@ def complete(mission_id):
         flash("The chosen file needs to be an image.", "error")
         return redirect(url_for('dashboard'))
 
-    # Étape 6 : ici, on enverra la photo à l'IA pour vérification.
+    image_bytes = photo.read()
+    is_valid, reason = verify_photo(
+        image_bytes, photo.mimetype, mission['text'], TYPE_NAMES[mission['type']]
+    )
+    if not is_valid:
+        flash("Photo rejected: " + reason, "error") # if the photo doesn't look right, it's rejected and sent as an error message
+        return redirect(url_for('dashboard'))
     complete_mission(user, mission)
     save_user(user)
     flash("Picture verified! +" + str(mission['xp']) + " XP", "success")
