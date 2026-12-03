@@ -1,241 +1,106 @@
-// Tableau de bord : missions (CRUD), photo, XP, série, filtre et classement.
-// Les données de chaque utilisateur sont séparées : clé "ecostreak_data_" + courriel.
-
-const email = getSession();
-const account = {name : document.getElementById("user-name").textContent };
-const dataKey = "ecostreak_data_" + email;
-const typeNames = { butts: "Butts", bottles: "Bottles", caps: "Caps", other: "Other" };
-const friends = [{ name: "Léa", xp: 340 }, { name: "Marc", xp: 215 }, { name: "Sofia", xp: 120 }];
-
-const missionList = document.getElementById("mission-list");
-const emptyMsg = document.getElementById("empty-msg");
-const filterSelect = document.getElementById("filter");
 const statusBox = document.getElementById("status");
-const addForm = document.getElementById("add-form");
-const addError = document.getElementById("add-error");
-let data = null;
 
-data = loadData();
-checkStreak();
-filterSelect.addEventListener("change", render)
-addForm.addEventListener("submit", addGoal)
-render();
-
-function loadData() {
-  const saved = readStorage(dataKey, null);
-  if (saved !== null && Array.isArray(saved.missions)) {
-    return saved;
-  }
-  return {
-    xp: 0, streak: 0, lastDate: null, nextId: 4,
-    missions: [
-      { id: 1, text: "Pick-up 10 cigarette butts", type: "butts", xp: 30, doneDate: null, custom: false },
-      { id: 2, text: "Pick-up 5 plastic bottles", type: "bottles", xp: 25, doneDate: null, custom: false },
-      { id: 3, text: "Pick-up 15 caps", type: "caps", xp: 20, doneDate: null, custom: false }
-    ]
-  };
-}
-
-function save() {
-  writeStorage(dataKey, data);
-}
-
-function showStatus(message, isError) {
+function showStatus(message, isError) // shows the status of the document
+{
   statusBox.textContent = message;
   statusBox.className = isError ? "status bad" : "status";
 }
+const filterSelect = document.getElementById("filter");
+const emptyMsg = document.getElementById("empty-msg");
+const missionItems = document.querySelectorAll("#mission-list li");
 
-// Si l'utilisateur a manqué un jour, la série retombe à 0
-function checkStreak() {
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  if (data.lastDate !== dateString(new Date()) && data.lastDate !== dateString(yesterday)) {
-    data.streak = 0;
-    save();
-  }
-}
-
-function completeMission(mission) {
-  const today = dateString(new Date());
-  mission.doneDate = today;
-  data.xp += mission.xp;
-  if (data.lastDate !== today) {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    if (data.lastDate === dateString(yesterday)) {
-      data.streak += 1;
-    } else {
-      data.streak = 1;
+function applyFilter() {
+  let shown = 0;
+  missionItems.forEach(function (item) {
+    const visible = filterSelect.value === "all" || item.dataset.type === filterSelect.value;
+    item.style.display = visible ? "" : "none";
+    if (visible) {
+      shown += 1;
     }
-    data.lastDate = today;
-  }
-  save();
-  render();
+  });
+  emptyMsg.hidden = shown > 0;
 }
 
-// Vérification de la photo (SIMULÉE). Plus tard : envoi au serveur, qui appellera l'API d'IA.
-function handlePhoto(input, mission) {
-  const file = input.files[0];
-  if (!file) {
-    return;
-  }
-  if (!file.type.startsWith("image/")) {
-    showStatus("The chosen file needs to be an image.", true);
-    return;
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    showStatus("Picture is too heavy (5Mb max.).", true);
-    return;
-  }
-  showStatus("Analyzing picture", false);
-  setTimeout(function () {
-    completeMission(mission);
-    showStatus("Picture verified ! +" + mission.xp + " XP", false);
-  }, 1500);
-}
+filterSelect.addEventListener("change", applyFilter);
+applyFilter();
 
-function editMission(mission) {
-  const answer = prompt("New goal name:", mission.text);
-  if (answer === null) {
-    return; // l'utilisateur a annulé
-  }
-  const text = answer.trim();
-  if (text.length < 3 || text.length > 60) {
-    showStatus("Has to contain between 3 and 60 characters.", true);
-    return;
-  }
-  mission.text = text;
-  save();
-  render();
-  showStatus("Goal modified.", false);
-}
+document.querySelectorAll(".photo-form").forEach(function (form) {
+  // goes through every form that can import a photo
+  const input = form.querySelector('input[type="file"]');
+  // goes to the file element of the form
+  input.addEventListener("change", function () {
 
-function deleteMission(mission) {
-  if (!confirm("Delete this goal?")) {
-    return;
-  }
-  data.missions = data.missions.filter(function (m) { return m.id !== mission.id; });
-  save();
-  render();
-  showStatus("Goal deleted.", false);
-}
+    // when a photo is imported, checks the format of the picture,
+    const file = input.files[0];
+    if (!file) {
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      showStatus("The chosen file needs to be an image.", true);
+      input.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showStatus("Picture is too heavy (5Mb max.).", true);
+      input.value = "";
+      return;
+    }
+    showStatus("Analyzing picture...", false);
+    form.submit();
+  });
+});
 
-function addGoal(event) {
-  event.preventDefault();
+document.querySelectorAll(".edit-form").forEach(function (form) {
+  // goes through every form that can be edited
+  form.addEventListener("submit", function (event) {
+    // when a submit is done, prompt for a new goal name, if it's valid, replace it
+    const hiddenInput = form.querySelector('input[name="text"]');
+    const answer = prompt("New goal name:", hiddenInput.value);
+    if (answer === null) {
+      event.preventDefault(); //  user cancelled
+      return;
+    }
+    const text = answer.trim();
+    if (text.length < 3 || text.length > 60) {
+      event.preventDefault();
+      showStatus("Has to contain between 3 and 60 characters.", true);
+      return;
+    }
+    hiddenInput.value = text;
+  });
+});
+
+document.querySelectorAll(".delete-form").forEach(function (form) {
+  form.addEventListener("submit", function (event) {
+    if (!confirm("Delete this goal?")) { // ask confirmation to delete a form, will be then deleted in python
+      event.preventDefault();
+    }
+  });
+});
+
+// 5) Ajouter : validation en direct, envoi seulement si tout est bon
+
+const addForm = document.getElementById("add-form");
+const addError = document.getElementById("add-error");
+const typeNames = { butts: "Butts", bottles: "Bottles", caps: "Caps", other: "Other" };
+
+addForm.addEventListener("submit", function (event) {
+  // checks that everything is valid before adding a form
   const text = document.getElementById("goal-text").value.trim();
   const type = document.getElementById("goal-type").value;
   const quantity = Number(document.getElementById("goal-qty").value);
 
+  let error = "";
   if (text.length < 3 || text.length > 60) {
-    addError.textContent = "Goal has to contain between 3 and 60 characters.";
-    return;
+    error = "Goal has to contain between 3 and 60 characters.";
+  } else if (!typeNames[type]) {
+    error = "Invalid garbage type";
+  } else if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
+    error = "Quantity needs to be between 1 and 100.";
   }
-  if (!typeNames[type]) {
-    addError.textContent = "Invalid garbage type";
-    return;
+
+  addError.textContent = error;
+  if (error !== "") {
+    event.preventDefault();
   }
-  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) {
-    addError.textContent = "Quantity needs to be between 1 and 50.";
-    return;
-  }
-  addError.textContent = "";
-  data.missions.push({ id: data.nextId, text: text, type: type, xp: quantity * 2, doneDate: null, custom: true });
-  data.nextId += 1;
-  save();
-  addForm.reset();
-  render();
-  showStatus("Goal added.", false);
-}
-
-function makeButton(label, className, onClick) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = className;
-  button.textContent = label;
-  button.addEventListener("click", onClick);
-  return button;
-}
-
-function buildMission(mission, today) {
-  const done = mission.doneDate === today;
-  const item = document.createElement("li");
-  item.className = done ? "card mission done" : "card mission";
-
-  const info = document.createElement("div");
-  const title = document.createElement("strong");
-  title.textContent = mission.text; // textContent : le texte de l'utilisateur n'est jamais interprété comme du HTML
-  const meta = document.createElement("div");
-  meta.className = "muted";
-  meta.textContent = typeNames[mission.type] + " · " + mission.xp + " XP";
-  info.append(title, meta);
-
-  const actions = document.createElement("div");
-  actions.className = "actions";
-  if (done) {
-    const badge = document.createElement("strong");
-    badge.textContent = "✔ Validated today";
-    actions.appendChild(badge);
-  } else {
-    const label = document.createElement("label");
-    label.className = "btn small vest";
-    label.append("Validate with a picture");
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*";
-    input.setAttribute("capture", "environment"); // opens camera on smartphone
-    input.className = "visually-hidden";
-    input.addEventListener("change", function () { handlePhoto(input, mission); });
-    label.appendChild(input);
-    actions.appendChild(label);
-  }
-  if (mission.custom) {
-    actions.appendChild(makeButton("Modify", "btn small ghost", function () { editMission(mission); }));
-    actions.appendChild(makeButton("Delete", "btn small danger", function () { deleteMission(mission); }));
-  }
-  item.append(info, actions);
-  return item;
-}
-
-function renderBoard() {
-  const rows = friends.concat([{ name: account.name + " (you)", xp: data.xp }]);
-  rows.sort(function (a, b) { return b.xp - a.xp; });
-  const board = document.getElementById("board");
-  board.innerHTML = ""; // on vide seulement la liste
-  rows.forEach(function (row, index) {
-    const li = document.createElement("li");
-    const name = document.createElement("span");
-    const points = document.createElement("strong");
-    name.textContent = (index + 1) + ". " + row.name;
-    points.textContent = row.xp + " XP";
-    li.append(name, points);
-    board.appendChild(li);
-  });
-}
-
-function render() {
-  const today = dateString(new Date());
-  let doneToday = 0;
-  data.missions.forEach(function (m) {
-    if (m.doneDate === today) {
-      doneToday += 1;
-    }
-  });
-
-  document.getElementById("stat-streak").textContent = data.streak;
-  document.getElementById("stat-xp").textContent = data.xp;
-  document.getElementById("stat-done").textContent = doneToday;
-  document.getElementById("stat-level").textContent = Math.floor(data.xp / 100) + 1;
-  document.getElementById("xp-fill").style.width = (data.xp % 100) + "%";
-  document.getElementById("xp-text").textContent = (data.xp % 100) + " / 100 XP to next level";
-
-  missionList.innerHTML = "";
-  let shown = 0;
-  for (const mission of data.missions) {
-    if (filterSelect.value === "all" || mission.type === filterSelect.value) {
-      missionList.appendChild(buildMission(mission, today));
-      shown += 1;
-    }
-  }
-  emptyMsg.hidden = shown > 0;
-  renderBoard();
-}
+});

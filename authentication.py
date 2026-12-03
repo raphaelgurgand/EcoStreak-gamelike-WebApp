@@ -6,11 +6,11 @@ import os       #to access files and folders
 from flask import Blueprint, request, jsonify, render_template, session, redirect, url_for # flask
 
 authentication = Blueprint('authentication', __name__)
-USER_DIR = "resources/users"
+USERS_DIR = "resources/users"
 EMAIL_REGEX = r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"
 
 def user_path(email):
-    return os.path.join(USER_DIR, email + ".json") # returns user's json file
+    return os.path.join(USERS_DIR, email + ".json") # returns user's json file
 
 def verify_form(username, email, password, confirm): # returns "" if every information is correct, else it returns what's wrong
     if len(username) < 2 or len(username) > 40:
@@ -42,7 +42,7 @@ def register():
             return render_template('register.html', error=error, username=username, email=email), 400
 
         hashed_password = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode() # encoding is important!
-        os.makedirs(USER_DIR, exist_ok =True) # creates the directory if it doesn't exist
+        os.makedirs(USERS_DIR, exist_ok =True) # creates the directory if it doesn't exist
         with open(user_path(email), "w") as f:
             json.dump({"username": username, "email": email, "password": hashed_password}, f)
         session['username'] = username
